@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Craburlink – Rút gọn liên kết</title>
+<meta name="claude:search" content="Trang web rút gọn liên kết phong cách virus đỏ trên nền đen, chữ terminal. Dán một đường link dài để nhận link ngắn có đuôi .craburlink, có thể đặt tên riêng và đổi màu giao diện bằng ba thanh trượt RGB. Giao diện Bootstrap 5, tương tự một công cụ URL shortener.">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="vendor/bootstrap.min.css">
+<style>
+html{font-size:20px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);scroll-padding-top:env(safe-area-inset-top,0px)}
+:root[data-bs-theme=dark]{
+  --glow-rgb:255,59,85;--blood-rgb:212,17,47;--deep-rgb:42,10,16;--edge:#8a0c22;
+  --rim:#5a0f1c;--deep:#2a0a10;--blood:#d4112f;--glow:#ff3b55;--ink:#ff6074;--mute:#b9505d;
+  --bs-body-font-family:'VT323','Courier New',ui-monospace,monospace;
+  --bs-body-font-size:1.1rem;--bs-body-line-height:1.35;
+  --bs-body-bg:#050102;--bs-body-color:var(--ink);--bs-secondary-color:var(--mute);
+  --bs-emphasis-color:var(--ink);--bs-heading-color:var(--glow);
+  --bs-border-color:var(--rim);--bs-tertiary-bg:#0d0205;--bs-secondary-bg:var(--deep);
+  --bs-primary:var(--glow);--bs-primary-rgb:var(--glow-rgb);--bs-link-color:var(--glow);
+}
+body{overflow-x:hidden;text-shadow:0 0 6px rgba(var(--glow-rgb),.45)}
+body::before{content:'';position:fixed;inset:6px;border:2px solid var(--blood);box-shadow:0 0 14px rgba(var(--blood-rgb),.5),inset 0 0 14px rgba(var(--blood-rgb),.25);pointer-events:none;z-index:1090}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.3) 0 1px,transparent 1px 3px);pointer-events:none;z-index:1080}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+nav,main,footer{position:relative;z-index:1}
+nav{z-index:3}
+.navbar-brand{padding:0}
+#logo{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 8px rgba(var(--blood-rgb),.65))}
+.brand-word{font-size:2.1rem;line-height:1;color:var(--ink);text-shadow:0 0 10px rgba(var(--glow-rgb),.5)}
+.brand-word span{color:var(--glow)}
+/* Bootstrap components follow the RGB theme */
+.btn-primary{--bs-btn-color:#14030a;--bs-btn-bg:var(--glow);--bs-btn-border-color:var(--glow);--bs-btn-hover-color:#14030a;--bs-btn-hover-bg:color-mix(in srgb,var(--glow) 82%,#fff);--bs-btn-hover-border-color:color-mix(in srgb,var(--glow) 82%,#fff);--bs-btn-active-color:#14030a;--bs-btn-active-bg:var(--blood);--bs-btn-active-border-color:var(--blood);--bs-btn-focus-shadow-rgb:var(--glow-rgb);--bs-btn-disabled-color:#14030a;--bs-btn-disabled-bg:var(--glow);--bs-btn-disabled-border-color:var(--glow);box-shadow:0 0 18px rgba(var(--blood-rgb),.4)}
+.btn-outline-primary{--bs-btn-color:var(--glow);--bs-btn-border-color:var(--blood);--bs-btn-hover-color:#14030a;--bs-btn-hover-bg:var(--glow);--bs-btn-hover-border-color:var(--glow);--bs-btn-active-color:#14030a;--bs-btn-active-bg:var(--glow);--bs-btn-active-border-color:var(--glow);--bs-btn-focus-shadow-rgb:var(--glow-rgb)}
+.text-bg-primary{color:#14030a!important;text-shadow:none}
+.form-control,.form-control:focus{background-color:var(--bs-tertiary-bg);color:var(--ink);border:2px solid var(--rim)}
+.form-control:focus{border-color:var(--glow);box-shadow:0 0 0 .25rem rgba(var(--glow-rgb),.25)}
+.form-control::placeholder{color:var(--mute);opacity:.6}
+.form-control.is-invalid{border-color:var(--bs-danger)}
+.input-group-text{background:var(--deep);color:var(--glow);border:2px solid var(--rim)}
+.card{--bs-card-bg:rgba(var(--deep-rgb),.55);--bs-card-border-color:var(--rim);--bs-card-color:var(--ink);--bs-card-border-width:2px;--bs-card-border-radius:1rem}
+.card.border-primary{box-shadow:0 0 40px rgba(var(--blood-rgb),.25)}
+.list-group{--bs-list-group-bg:rgba(13,2,5,.7);--bs-list-group-border-color:var(--rim);--bs-list-group-color:var(--ink)}
+.dropdown-menu{--bs-dropdown-bg:rgba(5,1,2,.96);--bs-dropdown-border-color:var(--rim);--bs-dropdown-border-width:2px;--bs-dropdown-color:var(--ink);--bs-dropdown-border-radius:.75rem;--bs-dropdown-link-color:var(--ink);--bs-dropdown-link-hover-color:var(--glow);--bs-dropdown-link-hover-bg:rgba(var(--glow-rgb),.15);--bs-dropdown-divider-bg:var(--rim)}
+.alert-danger{--bs-alert-bg:rgba(220,53,69,.14);--bs-alert-border-color:rgba(220,53,69,.5);--bs-alert-color:#ff8f9b}
+.btn-close{filter:invert(1) grayscale(1) brightness(1.6)}
+.modal-content{--bs-modal-bg:#0a0204;--bs-modal-border-color:var(--blood);--bs-modal-border-width:2px}
+.form-range{--c:var(--glow)}
+.form-range::-webkit-slider-thumb,.form-range::-webkit-slider-thumb:active{background-color:var(--c);border:0}
+.form-range::-moz-range-thumb,.form-range::-moz-range-thumb:active{background-color:var(--c);border:0}
+.form-range::-webkit-slider-runnable-track,.form-range::-moz-range-track{background:var(--rim)}
+.form-range:focus::-webkit-slider-thumb{box-shadow:0 0 0 .25rem rgba(var(--glow-rgb),.3)}
+.form-range:focus::-moz-range-thumb{box-shadow:0 0 0 .25rem rgba(var(--glow-rgb),.3)}
+#cr{--c:#ff3030}#cg{--c:#2fe05a}#cb{--c:#3a86ff}
+#sw{width:26px;height:26px;flex:none;border-color:var(--rim)!important}
+/* hero */
+#virus{width:min(340px,80vw);height:auto;filter:drop-shadow(0 0 38px rgba(var(--blood-rgb),.45))}
+#spikes{transform-origin:200px 200px;animation:spin 70s linear infinite}
+#virus.hit #spikes{animation:spin 3s linear infinite}
+#virus.hit .body{animation:beat .5s ease-out}
+.body{transform-origin:200px 200px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{40%{transform:scale(1.05)}}
+.display-4{font-weight:400;line-height:1;text-shadow:0 0 14px rgba(var(--glow-rgb),.7)}
+.sub::after{content:'_';color:var(--glow);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#short{text-shadow:0 0 18px rgba(var(--glow-rgb),.5)}
+.min-w-0{min-width:0}
+@media (prefers-reduced-motion:reduce){.sub::after{animation:none}#spikes,#virus.hit #spikes{animation:none}#virus.hit .body{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<nav class="navbar">
+  <div class="container">
+    <span class="navbar-brand d-flex align-items-center gap-2 fw-normal mb-0">
+      <svg id="logo" viewBox="0 0 64 64" role="img" aria-label="Logo Craburlink">
+        <g fill="none" stroke-linecap="round" stroke-width="3.5" style="stroke:var(--glow)">
+          <path d="M27 22 23.2 15.2M37 22 40.8 15.2"/>
+          <path d="M19 5A6 6 0 1 1 13 11M45 5A6 6 0 1 0 51 11"/>
+          <path stroke-width="3" d="M46.1 41.1 53.6 43.9M41.6 47.5 46.8 53.6M22.4 47.5 17.2 53.6M17.9 41.1 10.4 43.9"/>
+        </g>
+        <g style="fill:var(--glow)"><circle cx="53.6" cy="43.9" r="2.4"/><circle cx="46.8" cy="53.6" r="2.4"/><circle cx="17.2" cy="53.6" r="2.4"/><circle cx="10.4" cy="43.9" r="2.4"/></g>
+        <circle cx="32" cy="36" r="15" stroke-width="3" style="fill:var(--blood);stroke:var(--rim)"/>
+        <circle cx="27" cy="30.5" r="2.6" fill="#fff" opacity=".3"/>
+        <circle cx="35" cy="39" r="4.6" fill="#050102"/>
+      </svg>
+      <span class="brand-word"><span>crab</span>urlink</span>
+    </span>
+    <div class="d-flex align-items-center gap-2">
+    <div class="dropdown">
+      <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Màu sắc</button>
+      <form class="dropdown-menu dropdown-menu-end p-3" style="min-width:250px" onsubmit="return false">
+        <div class="mb-2">
+          <label for="cr" class="form-label d-flex justify-content-between mb-0">Đỏ (R) <output id="vr" class="badge text-bg-primary">255</output></label>
+          <input id="cr" type="range" class="form-range" min="0" max="255" value="255">
+        </div>
+        <div class="mb-2">
+          <label for="cg" class="form-label d-flex justify-content-between mb-0">Lục (G) <output id="vg" class="badge text-bg-primary">59</output></label>
+          <input id="cg" type="range" class="form-range" min="0" max="255" value="59">
+        </div>
+        <div class="mb-3">
+          <label for="cb" class="form-label d-flex justify-content-between mb-0">Lam (B) <output id="vb" class="badge text-bg-primary">85</output></label>
+          <input id="cb" type="range" class="form-range" min="0" max="255" value="85">
+        </div>
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <span id="sw" class="rounded-circle border border-2"></span>
+          <code id="hex" class="text-body">#FF3B55</code>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="treset">Đặt lại</button>
+        </div>
+      </form>
+    </div>
+    <button type="button" id="loginBtn" class="btn btn-primary btn-sm d-none" data-bs-toggle="modal" data-bs-target="#login">Đăng nhập</button>
+    <div class="dropdown d-none" id="acct">
+      <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <img id="avatar" alt="" width="22" height="22" class="rounded-circle" referrerpolicy="no-referrer">
+        <span id="uname" class="text-truncate" style="max-width:9rem"></span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><span class="dropdown-item-text text-body-secondary small" id="uemail"></span></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button class="dropdown-item" id="logout" type="button">Đăng xuất</button></li>
+      </ul>
+    </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container pb-4" style="max-width:720px">
+  <div class="text-center">
+    <svg id="virus" viewBox="0 0 400 400" role="img" aria-label="Con virus đỏ nằm giữa trang">
+      <defs>
+        <radialGradient id="g" cx="32%" cy="28%" r="80%"><stop offset="0" style="stop-color:var(--glow)"/><stop offset=".55" style="stop-color:var(--blood)"/><stop offset="1" style="stop-color:var(--edge)"/></radialGradient>
+      </defs>
+      <g id="spikes"></g>
+      <g class="body">
+        <circle cx="200" cy="200" r="100" style="fill:var(--rim)"/>
+        <circle cx="200" cy="200" r="92" fill="url(#g)"/>
+        <circle cx="165" cy="150" r="9" style="fill:var(--edge)" opacity=".8"/>
+        <circle cx="222" cy="226" r="32" fill="#050102"/>
+      </g>
+    </svg>
+    <h1 class="display-4 mt-2 mb-2">Rút gọn link.<br>Lây lan nhanh.</h1>
+    <p class="lead text-body-secondary sub mb-4">Dán một liên kết dài, nhận lại một liên kết ngắn có đuôi .craburlink.</p>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <form id="f" novalidate>
+        <label for="url" class="form-label">Liên kết gốc</label>
+        <div class="input-group input-group-lg mb-3">
+          <input id="url" type="text" inputmode="url" class="form-control" placeholder="https://trang-web.com/bai-viet-rat-dai" autocomplete="off" required>
+          <button id="go" class="btn btn-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> <span id="golabel">Rút gọn</span></button>
+        </div>
+        <label for="alias" class="form-label">Tên tùy chọn (không bắt buộc)</label>
+        <div class="input-group">
+          <input id="alias" type="text" class="form-control" maxlength="24" autocomplete="off" placeholder="ten-cua-ban">
+          <span class="input-group-text" id="asuf">.craburlink</span>
+        </div>
+        <div id="err" class="alert alert-danger py-2 mt-3 mb-0 d-none" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <section id="out" class="card border-primary mb-4" hidden aria-live="polite">
+    <div class="card-body">
+      <small id="orig" class="text-body-secondary d-block text-truncate"></small>
+      <div id="short" class="h2 text-primary text-break my-2"></div>
+      <div class="btn-group" role="group" aria-label="Thao tác với liên kết">
+        <button type="button" id="copy" class="btn btn-primary">Sao chép</button>
+        <button type="button" id="open" class="btn btn-outline-primary">Mở liên kết</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h4 mb-3">Liên kết đã tạo</h2>
+    <ul class="list-group" id="list"></ul>
+  </section>
+</main>
+
+<footer class="text-center text-body-secondary py-4">Powered by vietvd</footer>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+  <div id="toast" class="toast align-items-center text-bg-primary border-0" role="status" aria-live="polite" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="tmsg">Đã sao chép</div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="miss" tabindex="-1" aria-labelledby="missT" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0"><h2 class="modal-title h4" id="missT">Không tìm thấy liên kết</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body text-body-secondary">Liên kết này chưa được tạo trên trình duyệt này.</div>
+      <div class="modal-footer border-0"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Tạo liên kết mới</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="login" tabindex="-1" aria-labelledby="loginT" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header border-0"><h2 class="modal-title h4" id="loginT">Đăng nhập / Đăng ký</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+      <div class="modal-body">
+        <a id="lg-google" class="btn btn-outline-primary btn-lg w-100 mb-2 d-none d-flex align-items-center justify-content-center gap-2" href="/auth/google"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Tiếp tục với Google</span></a>
+        <a id="lg-github" class="btn btn-outline-primary btn-lg w-100 d-none d-flex align-items-center justify-content-center gap-2" href="/auth/github"><svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Tiếp tục với GitHub</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+
+  var Store={
+    cfg:{base:'craburlink',style:'subdomain'},
+    text:function(c){return Store.cfg.style==='path'?location.host+'/r/'+c:c+'.'+Store.cfg.base},
+    open:function(c){
+      var b=Store.cfg.base,h=location.hostname;
+      if(Store.cfg.style==='path')return location.origin+'/r/'+c;
+      if(h===b||h.slice(-(b.length+1))==='.'+b)return location.protocol+'//'+c+'.'+b+(location.port?':'+location.port:'');
+      return location.origin+'/r/'+c;
+    },
+    create:function(url,alias){
+      return fetch('/api/links',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url,alias:alias})}).then(
+        function(r){return r.json().then(function(d){if(!r.ok){var er=new Error(d.error||'Có lỗi xảy ra. Hãy thử lại.');er.status=r.status;throw er}return d})},
+        function(){throw new Error('Không kết nối được máy chủ. Hãy thử lại.')});
+    },
+    stats:function(codes){return fetch('/api/links?codes='+codes.join(',')).then(function(r){return r.json()}).catch(function(){return []})},
+    me:function(){return fetch('/api/me').then(function(r){return r.json()}).catch(function(){return {user:null,providers:{}}})},
+    mine:function(){return fetch('/api/my/links').then(function(r){return r.ok?r.json():[]}).catch(function(){return []})},
+    remove:function(c){return fetch('/api/links/'+encodeURIComponent(c),{method:'DELETE'}).then(function(r){if(!r.ok)throw new Error('Không xóa được liên kết.')})},
+    logout:function(){return fetch('/auth/logout',{method:'POST'}).catch(function(){})},
+    boot:function(){}
+  };
+  Store.ready=fetch('/api/config').then(function(r){return r.json()}).then(function(c){Store.cfg=c}).catch(function(){});
+
+
+  /* spikes */
+  var NS='http://www.w3.org/2000/svg', sp=$('spikes'), N=14;
+  for(var i=0;i<N;i++){
+    var a=i/N*Math.PI*2+(i%2?.12:0), len=i%2?62:80, x1=200+Math.cos(a)*96, y1=200+Math.sin(a)*96, x2=200+Math.cos(a)*(96+len), y2=200+Math.sin(a)*(96+len);
+    var l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+    l.style.stroke='var(--blood)';l.setAttribute('stroke-width',12);l.setAttribute('stroke-linecap','round');sp.appendChild(l);
+    var c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',x2);c.setAttribute('cy',y2);c.setAttribute('r',i%2?11:14);c.style.fill='var(--glow)';sp.appendChild(c);
+  }
+
+  /* background */
+  var CL='#d4112f', cv=$('bg'), cx=cv.getContext('2d'), W,H,dpr, vs=[], still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  function seed(){vs=[];var n=Math.round(W*H/52000)+6;for(var i=0;i<n;i++){vs.push({x:Math.random()*W,y:Math.random()*H,r:14+Math.random()*Math.random()*140,a:Math.random()*6.28,dx:(Math.random()-.5)*.18,dy:(Math.random()-.5)*.18,dr:(Math.random()-.5)*.002,o:.05+Math.random()*.14})}}
+  function drawV(v){
+    cx.save();cx.translate(v.x,v.y);cx.rotate(v.a);cx.globalAlpha=v.o;
+    var r=v.r,k=r*.32,n=12;
+    cx.strokeStyle=CL;cx.fillStyle=CL;cx.lineWidth=Math.max(2,r*.1);cx.lineCap='round';
+    for(var i=0;i<n;i++){var a=i/n*6.283;cx.beginPath();cx.moveTo(Math.cos(a)*r,Math.sin(a)*r);cx.lineTo(Math.cos(a)*(r+k),Math.sin(a)*(r+k));cx.stroke();cx.beginPath();cx.arc(Math.cos(a)*(r+k),Math.sin(a)*(r+k),Math.max(2,r*.1),0,6.283);cx.fill()}
+    cx.beginPath();cx.arc(0,0,r,0,6.283);cx.fill();
+    cx.globalAlpha=1;cx.fillStyle='#050102';cx.beginPath();cx.arc(r*.22,r*.12,r*.28,0,6.283);cx.fill();
+    cx.restore();
+  }
+  function frame(){
+    cx.clearRect(0,0,W,H);
+    vs.forEach(function(v){if(!still){v.x+=v.dx;v.y+=v.dy;v.a+=v.dr;var m=v.r*1.5;if(v.x<-m)v.x=W+m;if(v.x>W+m)v.x=-m;if(v.y<-m)v.y=H+m;if(v.y>H+m)v.y=-m}drawV(v)});
+    if(!still)requestAnimationFrame(frame);
+  }
+  size();seed();frame();
+  addEventListener('resize',function(){size();seed();if(still)frame()});
+
+  /* theme: 3 thanh trượt RGB */
+  var TKEY='craburlink.theme', rgb=[255,59,85];
+  try{var sv=JSON.parse(localStorage.getItem(TKEY));if(sv&&sv.length===3)rgb=sv.map(function(n){return Math.max(0,Math.min(255,n|0))})}catch(e){}
+  function mx(c,k){return c.map(function(n){return Math.round(n*k)})}
+  function lt(c,k){return c.map(function(n){return Math.round(n+(255-n)*k)})}
+  function lum(c){var l=c.map(function(n){n/=255;return n<=.03928?n/12.92:Math.pow((n+.055)/1.055,2.4)});return .2126*l[0]+.7152*l[1]+.0722*l[2]}
+  function hex(c){return '#'+c.map(function(n){return ('0'+n.toString(16)).slice(-2)}).join('').toUpperCase()}
+  function applyTheme(){
+    var b=rgb.slice(),g=0;
+    while(lum(b)<.22&&g++<30)b=lt(b,.08);
+    var s=document.documentElement.style;
+    function put(n,c){s.setProperty('--'+n,'rgb('+c.join(',')+')');s.setProperty('--'+n+'-rgb',c.join(','))}
+    put('glow',b);put('blood',mx(b,.82));put('rim',mx(b,.38));put('deep',mx(b,.17));
+    put('edge',mx(b,.65));put('ink',lt(b,.1));put('mute',lt(mx(b,.8),.15));
+    CL='rgb('+mx(b,.82).join(',')+')';
+    if(still)frame();
+    ['r','g','b'].forEach(function(k,i){$('v'+k).textContent=rgb[i];$('c'+k).value=rgb[i]});
+    $('hex').textContent=hex(rgb);$('sw').style.background=hex(rgb);
+  }
+  ['r','g','b'].forEach(function(k,i){
+    $('c'+k).addEventListener('input',function(){
+      rgb[i]=+this.value;applyTheme();
+      try{localStorage.setItem(TKEY,JSON.stringify(rgb))}catch(e){}
+    });
+  });
+  $('treset').onclick=function(){rgb=[255,59,85];applyTheme();try{localStorage.removeItem(TKEY)}catch(e){}};
+  applyTheme();
+
+  /* UI */
+  var HK='craburlink.hist', local={}, hist, cur=null, user=null;
+  try{local=JSON.parse(localStorage.getItem(HK))||{}}catch(e){}
+  hist=local;
+  function persist(){if(!user){try{localStorage.setItem(HK,JSON.stringify(local))}catch(e){}}}
+  function toast(m){$('tmsg').textContent=m;bootstrap.Toast.getOrCreateInstance($('toast'),{delay:1800}).show()}
+  function setErr(m){var e=$('err');e.textContent=m||'';e.classList.toggle('d-none',!m);$('url').classList.toggle('is-invalid',!!m)}
+  function copy(text){
+    function done(){toast('Đã sao chép')}
+    function fb(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();done()}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();
+  }
+  function showOut(code){
+    cur=code;$('orig').textContent=hist[code].u;
+    var s=$('short'),t=Store.text(code);s.textContent='';
+    if(Store.cfg.style==='path'){s.textContent=t}
+    else{s.appendChild(document.createTextNode(code));var i=document.createElement('span');i.className='text-body';i.textContent='.'+Store.cfg.base;s.appendChild(i)}
+    $('out').hidden=false;
+  }
+  $('f').addEventListener('submit',function(ev){
+    ev.preventDefault();setErr('');
+    var u=$('url').value.trim();
+    if(!u){setErr('Hãy nhập liên kết cần rút gọn.');return}
+    if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(u))u='https://'+u;
+    var go=$('go'),sp=go.querySelector('.spinner-border');
+    go.disabled=true;sp.classList.remove('d-none');
+    Store.create(u,$('alias').value).then(function(d){
+      hist[d.code]={u:d.url,t:Date.now(),c:0};persist();showOut(d.code);paint();
+      var v=$('virus');v.classList.add('hit');setTimeout(function(){v.classList.remove('hit')},1600);
+    }).catch(function(e){setErr(e.message||'Có lỗi xảy ra. Hãy thử lại.');if(e.status===401)bootstrap.Modal.getOrCreateInstance($('login')).show()}).then(function(){go.disabled=false;sp.classList.add('d-none')});
+  });
+  $('copy').onclick=function(){if(cur)copy(Store.text(cur))};
+  $('open').onclick=function(){if(cur)window.open(Store.open(cur),'_blank','noopener')};
+
+  function paint(){
+    var ul=$('list');ul.innerHTML='';
+    var keys=Object.keys(hist).sort(function(a,b){return hist[b].t-hist[a].t}).slice(0,12);
+    if(!keys.length){var p=document.createElement('li');p.className='list-group-item text-body-secondary';p.textContent='Chưa có liên kết nào. Dán liên kết đầu tiên ở phía trên.';ul.appendChild(p);return}
+    keys.forEach(function(k){
+      var e=hist[k],li=document.createElement('li');
+      li.className='list-group-item d-flex flex-wrap gap-2 align-items-center justify-content-between';
+      var t=document.createElement('div');t.className='min-w-0 flex-grow-1';
+      var b=document.createElement('b');b.className='text-primary text-break d-block fw-normal';b.textContent=Store.text(k);
+      var s=document.createElement('small');s.className='text-body-secondary text-truncate d-block';s.textContent=e.u;
+      t.appendChild(b);t.appendChild(s);
+      var a=document.createElement('div');a.className='d-flex align-items-center gap-2';
+      var n=document.createElement('span');n.className='badge rounded-pill text-bg-primary';n.textContent=(e.c||0)+' lượt mở';
+      var g=document.createElement('div');g.className='btn-group btn-group-sm';
+      function btn(label,fn){var x=document.createElement('button');x.type='button';x.className='btn btn-outline-primary';x.textContent=label;x.onclick=fn;g.appendChild(x)}
+      btn('Sao chép',function(){copy(Store.text(k))});
+      btn('Mở',function(){window.open(Store.open(k),'_blank','noopener')});
+      var d=document.createElement('button');d.type='button';d.className='btn-close';d.setAttribute('aria-label','Xóa '+Store.text(k));
+      d.onclick=function(){
+        var fin=function(){delete hist[k];persist();if(cur===k){$('out').hidden=true;cur=null}paint()};
+        if(user)Store.remove(k).then(fin).catch(function(e){toast(e.message)});else fin();
+      };
+      a.appendChild(n);a.appendChild(g);a.appendChild(d);
+      li.appendChild(t);li.appendChild(a);ul.appendChild(li);
+    });
+  }
+  function refresh(){
+    if(user)return;var ks=Object.keys(hist).slice(0,50);if(!ks.length)return;
+    Store.stats(ks).then(function(rows){rows.forEach(function(r){if(hist[r.code])hist[r.code].c=r.clicks});persist();paint()});
+  }
+  function setAuth(m){
+    var p=m.providers||{};
+    $('lg-google').classList.toggle('d-none',!p.google);
+    $('lg-github').classList.toggle('d-none',!p.github);
+    $('loginBtn').classList.toggle('d-none',!((p.google||p.github)&&!user));
+    $('acct').classList.toggle('d-none',!user);
+    if(user){
+      $('uname').textContent=user.name||user.email||'Tài khoản';
+      $('uemail').textContent=user.email||('Đăng nhập bằng '+user.provider);
+      var av=$('avatar');if(user.avatar)av.src=user.avatar;else av.classList.add('d-none');
+    }
+  }
+  ['lg-google','lg-github'].forEach(function(id){
+    $(id).addEventListener('click',function(e){if(Store.demo){e.preventDefault();toast('Đăng nhập chỉ hoạt động trên bản triển khai có máy chủ.')}});
+  });
+  $('logout').onclick=function(){Store.logout().then(function(){location.reload()})};
+  if(/[?&]login=error/.test(location.search)){setErr('Đăng nhập không thành công. Hãy thử lại.');history.replaceState(null,'',location.pathname)}
+  Store.ready.then(function(){
+    $('asuf').classList.toggle('d-none',Store.cfg.style==='path');
+    $('asuf').textContent='.'+Store.cfg.base;
+    return Store.me();
+  }).then(function(m){
+    m=m||{};user=m.user||null;setAuth(m);
+    if(user)return Store.mine().then(function(rows){
+      hist={};rows.forEach(function(r){hist[r.code]={u:r.url,t:Date.parse(r.created_at)||0,c:r.clicks}});
+    });
+  }).then(function(){paint();refresh()});
+  paint();
+  Store.boot();
+  addEventListener('hashchange',Store.boot);
+})();
+</script>
+</body>
+</html>
